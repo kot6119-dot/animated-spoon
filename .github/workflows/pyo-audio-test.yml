@@ -1,0 +1,43 @@
+name: Pyo audio studio test
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/pyo-audio-test.yml']
+permissions:
+  contents: read
+jobs:
+  synthesize:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install audio dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y portaudio19-dev libsndfile1-dev libportmidi-dev liblo-dev
+          python -m pip install pyo
+      - name: Synthesize test audio
+        run: |
+          mkdir -p output
+          python - <<'PY'
+          from pyo import Server, Sine, Fader, Mix
+          s = Server(sr=44100, nchnls=2, audio="offline").boot()
+          s.recordOptions(dur=3, filename="output/pyo-test.wav", fileformat=0, sampletype=0)
+          env = Fader(fadein=0.02, fadeout=1.8, dur=3, mul=0.18).play()
+          mod = Sine(freq=110, mul=90)
+          tone = Sine(freq=[440+mod, 660+mod], mul=env).out()
+          s.start()
+          s.shutdown()
+          import wave
+          with wave.open("output/pyo-test.wav", "rb") as w:
+              assert w.getnframes() > 0
+              print(w.getparams())
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pyo-audio-test
+          path: output/pyo-test.wav
+          if-no-files-found: error
