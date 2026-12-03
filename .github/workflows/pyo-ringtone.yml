@@ -1,0 +1,50 @@
+name: Pyo polyphonic ringtone
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/pyo-ringtone.yml']
+permissions:
+  contents: read
+jobs:
+  render:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: |
+          sudo apt-get update
+          sudo apt-get install -y portaudio19-dev libsndfile1-dev libportmidi-dev liblo-dev ffmpeg
+          pip install pyo
+      - run: |
+          mkdir -p output
+          python - <<'PY'
+          from pyo import *
+          s=Server(sr=44100,nchnls=2,audio="offline").boot()
+          s.recordOptions(dur=12,filename="output/ringtone.wav",fileformat=0,sampletype=0)
+          notes=[76,79,84,83,79,74,77,81,79,76]
+          melody=DataTable(size=len(notes),init=[440*2**((n-69)/12) for n in notes])
+          tick=Metro(time=.27).play()
+          count=Counter(tick,min=0,max=len(notes))
+          freq=TableIndex(melody,count)
+          shape=LinTable([(0,0),(100,1),(1200,.45),(8191,0)])
+          env=TrigEnv(tick,table=shape,dur=.75,mul=.16)
+          mod=Sine(freq=freq*2.01,mul=freq*.35*env)
+          lead=Sine(freq=freq+mod,mul=env)
+          harmony=Sine(freq=freq*.75,mul=env*.42)
+          sparkle=Sine(freq=freq*2.003,mul=env*.18)
+          gate=Fader(fadein=.03,fadeout=1.2,dur=12).play()
+          dry=(lead+harmony+sparkle)*gate
+          stereo=Pan(dry,outs=2,pan=.45)
+          echo=Delay(stereo,delay=[.12,.18],feedback=.18,mul=.24)
+          (stereo+echo).out()
+          s.start()
+          s.shutdown()
+          PY
+          ffmpeg -y -i output/ringtone.wav -codec:a libmp3lame -b:a 192k output/pyo_polyphonic_ringtone.mp3
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pyo-polyphonic-ringtone
+          path: output/pyo_polyphonic_ringtone.mp3
