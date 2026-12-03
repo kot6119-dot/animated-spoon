@@ -37,9 +37,15 @@ jobs:
           mono=blade+Mix(turbine,voices=1)+whine+low*.15
           pan=Linseg([(0,.85),(5,.65),(10,.38),(14,.48)]).play()
           fade=Fader(fadein=.5,fadeout=.5,dur=14).play()
-          Pan(mono*approach*fade*.8,outs=2,pan=pan).out()
+          output = Pan(mono*approach*fade*.8,outs=2,pan=pan).out()
           s.start()
           s.shutdown()
+          import wave, array
+          with wave.open('output/helicopter.wav','rb') as w:
+              samples=array.array('h',w.readframes(w.getnframes()))
+          peak=max(map(abs,samples))
+          print('Peak:',peak)
+          assert peak > 300, 'Silent or excessively quiet render'
           PY
           ffmpeg -y -i output/helicopter.wav -codec:a libmp3lame -b:a 192k output/pyo_natural_helicopter.mp3
       - uses: actions/upload-artifact@v4
