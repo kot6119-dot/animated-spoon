@@ -1,0 +1,48 @@
+name: Pyo natural helicopter
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/pyo-helicopter-natural.yml']
+permissions:
+  contents: read
+jobs:
+  render:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: |
+          sudo apt-get update
+          sudo apt-get install -y portaudio19-dev libsndfile1-dev libportmidi-dev liblo-dev ffmpeg
+          pip install pyo
+      - run: |
+          mkdir -p output
+          python - <<'PY'
+          from pyo import *
+          s=Server(sr=44100,nchnls=2,audio="offline").boot()
+          s.recordOptions(dur=14,filename="output/helicopter.wav",fileformat=0,sampletype=0)
+          approach=Linseg([(0,.12),(4,.45),(9,.9),(14,1)]).play()
+          dop=Linseg([(0,1.06),(8,1.025),(12,1),(14,1)]).play()
+          rotor=Sine(freq=10.8*dop,mul=.5,add=.5)
+          sweep=Pow(rotor,3)
+          slap=Pow(rotor,12)
+          wind=ButLP(ButHP(Noise(),freq=90),freq=1800)
+          low=ButLP(Noise(),freq=110)
+          blade=wind*(.08+.6*sweep)+low*slap*.85
+          turbine=Sine(freq=[61*dop,122*dop,244*dop,487*dop],mul=[.065,.035,.018,.009])
+          whine=ButBP(Noise(),freq=1450*dop,q=3,mul=.035)
+          mono=blade+Mix(turbine,voices=1)+whine+low*.15
+          pan=Linseg([(0,.85),(5,.65),(10,.38),(14,.48)]).play()
+          fade=Fader(fadein=.5,fadeout=.5,dur=14).play()
+          Pan(mono*approach*fade*.8,outs=2,pan=pan).out()
+          s.start()
+          s.shutdown()
+          PY
+          ffmpeg -y -i output/helicopter.wav -codec:a libmp3lame -b:a 192k output/pyo_natural_helicopter.mp3
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pyo-natural-helicopter
+          path: output/pyo_natural_helicopter.mp3
