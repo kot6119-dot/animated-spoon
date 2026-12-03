@@ -1,0 +1,53 @@
+name: Pyo spatial helicopter
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/pyo-helicopter.yml']
+permissions:
+  contents: read
+jobs:
+  render:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: |
+          sudo apt-get update
+          sudo apt-get install -y portaudio19-dev libsndfile1-dev libportmidi-dev liblo-dev ffmpeg
+          pip install pyo
+      - run: |
+          mkdir -p output
+          python - <<'PY'
+          from pyo import *
+          s=Server(sr=44100,nchnls=2,audio="offline").boot()
+          s.recordOptions(dur=14,filename="output/helicopter.wav",fileformat=0,sampletype=0)
+          distance=Linseg([(0,.06),(3,.65),(6,1),(9,.8),(14,.02)]).play()
+          doppler=Linseg([(0,1.08),(5,1.04),(7,.96),(14,.91)]).play()
+          rotor=Sine(freq=17*doppler,mul=.5,add=.5)
+          pulse=Pow(rotor,7)
+          air=ButLP(Noise(),freq=950)
+          thump=ButLP(Noise(),freq=160)
+          engine=Sine(freq=[58*doppler,116*doppler,174*doppler],mul=[.09,.045,.018])
+          mono=Mix(engine,voices=1)+pulse*(air*.42+thump*.85)+air*.035
+          angle=Linseg([(0,-1.57),(14,4.71)]).play()
+          # Stereo orbit with interaural delay and far-ear filtering.
+          side=Sine(freq=1/14,phase=.75)
+          pan=side*.45+.5
+          left=Delay(mono,delay=.001+pan*.00065,maxdelay=.01)
+          right=Delay(mono,delay=.001+(1-pan)*.00065,maxdelay=.01)
+          l=ButLP(left,freq=6500-pan*4400)*(1-pan*.8)*distance
+          r=ButLP(right,freq=2100+pan*4400)*(.2+pan*.8)*distance
+          fade=Fader(fadein=.5,fadeout=1,dur=14).play()
+          (l*fade).out(0)
+          (r*fade).out(1)
+          s.start()
+          s.shutdown()
+          PY
+          ffmpeg -y -i output/helicopter.wav -codec:a libmp3lame -b:a 192k output/pyo_helicopter.mp3
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pyo-helicopter
+          path: output/pyo_helicopter.mp3
