@@ -1,11 +1,6 @@
 name: Render Remotion video
 
 on:
-  push:
-    branches: [main]
-    paths:
-      - "remotion/src/Root.jsx"
-      - "remotion/public/videos/**"
   workflow_dispatch:
     inputs:
       composition_id:
