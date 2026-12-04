@@ -1,0 +1,42 @@
+name: AutoClip archive download test
+on:
+  push:
+    branches: [autoclip-test]
+    paths: ['.github/workflows/autoclip-download-test.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  download:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Resolve archive metadata and verify public domain
+        run: |
+          python - <<'PY'
+          import json, urllib.request, urllib.parse
+          item = 'AmITrust1950'
+          with urllib.request.urlopen('https://archive.org/metadata/'+item, timeout=60) as r:
+              data=json.load(r)
+          m=data.get('metadata',{})
+          rights=' '.join(str(m.get(k,'')) for k in ('licenseurl','rights','possible-copyright-status')).lower()
+          print('Title:',m.get('title'),'Rights:',rights)
+          if not any(x in rights for x in ('public domain','publicdomain','cc0','no copyright')):
+              raise SystemExit('Public domain status not confirmed by metadata')
+          files=[f for f in data.get('files',[]) if f.get('name','').lower().endswith('.mp4')]
+          if not files: raise SystemExit('No MP4 found')
+          f=min(files,key=lambda f:int(f.get('size') or 10**15))
+          url='https://archive.org/download/'+item+'/'+urllib.parse.quote(f['name'])
+          urllib.request.urlretrieve(url,'source.mp4')
+          PY
+      - name: Prepare three minute test input
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+          ffmpeg -v error -i source.mp4 -t 180 -c copy test.mp4
+          ffprobe -v error -show_format -show_streams test.mp4
+      - uses: actions/upload-artifact@v4
+        with:
+          name: autoclip-test-input
+          path: test.mp4
+          retention-days: 1
