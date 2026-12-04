@@ -1,0 +1,27 @@
+name: AutoClip CPU installation test
+on:
+  push:
+    branches: [autoclip-test]
+    paths: ['.github/workflows/autoclip-install-test.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  install:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install FFmpeg
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - name: Install AutoClip
+        run: python -m pip install autoclip-mcp
+      - name: Verify CLI
+        run: |
+          autoclip --version
+          autoclip --help
+          autoclip produce --help
+          ffmpeg -version
+          df -h
