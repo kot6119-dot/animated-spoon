@@ -18,7 +18,7 @@ Clean workspace for creating new vertical videos.
 4. Update `src/Root.jsx` deliberately to use only the new project's media. Never guess filenames.
 5. Keep the `Main` composition unless a separate composition is intentionally needed.
 6. Do not copy rendered MP4 files back into `public/videos/`. Rendered files belong in `out/` and are delivered as workflow artifacts.
-7. Rendering is manual only: use Actions → Render Remotion video → Run workflow. Uploading a source file does not start a render.
+7. Rendering starts automatically on pushes to `main` that change `remotion/src/`. Upload all required source media first, then commit the composition. Uploading source media alone does not start a render. Manual rendering remains available via Actions → Render Remotion video → Run workflow. Successful renders are uploaded as artifacts (7-day retention); previous artifacts and source media are not automatically deleted.
 8. Do not delete files whose purpose or references have not been checked.
 
 ## Render settings
