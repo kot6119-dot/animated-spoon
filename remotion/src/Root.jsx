@@ -97,65 +97,113 @@ const S4Start=({frame})=>{
   </AbsoluteFill>
  </AbsoluteFill>;
 };
+// Scene 4 v3: geometric card rearrangement, no full-frame crossfades.
+const S4ease=(v)=>{const p=clamp(v);return p*p*(3-2*p);};
+const S4catBoxes=[
+ [14,162,222,187],[234,162,223,187],
+ [14,349,222,185],[234,349,223,185],
+ [14,533,222,199],[234,533,223,199]
+];
+const S4endBoxes=[
+ [47,144,185,124],[238,144,186,124],
+ [47,267,185,116],[238,267,186,116],
+ [47,382,185,119],[238,382,186,119]
+];
+const S4Crop=({file,src,dst,alpha=1,bright=1,radius=18})=>{
+ if(alpha<=0)return null;
+ const [x,y,w,h]=src,[dx,dy,dw,dh]=dst;
+ return <div style={{...s4pos(dx,dy,dw,dh),overflow:"hidden",opacity:alpha,borderRadius:radius,pointerEvents:"none"}}>
+  <Img src={scene4Asset(file)} style={{position:"absolute",left:-x/S4W*W*dw/w,top:-y/S4H*H*dh/h,width:W*dw/w,height:H*dh/h,maxWidth:"none",filter:`brightness(${bright})`}}/>
+ </div>;
+};
 const S4Catalog=({frame})=>{
  const {fps}=useVideoConfig();
- const t=frame-18;
+ const t=frame-20;
+ if(frame>=68)return <S4Image file="02-catalog.png"/>;
  return <AbsoluteFill style={{overflow:"hidden"}}>
   <S4Backdrop/>
   <S4Region file="02-catalog.png" y={0} h={155}/>
   <S4Region file="02-catalog.png" y={738} h={98}/>
   {s4rects.map((r,i)=>{
-    const f=t-i*10;
-    const a=mix(f,0,8,0,1);
-    const b=spring({frame:Math.max(0,f),fps,config:{damping:17,stiffness:155,mass:.65}});
-    const gl=pulse(f,1,14);
-    return <React.Fragment key={i}>
-      <S4Region file="02-catalog.png" {...r} alpha={a} scale={.93+.07*b} dy={15*(1-b)} bright={1+.14*gl}/>
-      {a>0&&gl>0&&<div style={{...s4pos(r.x+15,r.y+11,r.w-25,r.h-23),borderRadius:48,boxShadow:`0 0 22px ${r.color}`,border:`2px solid ${r.color}`,opacity:.35*gl,pointerEvents:"none"}}/>}
-    </React.Fragment>;
+    const f=t-i*7;
+    const a=mix(f,0,7,0,1);
+    const b=spring({frame:Math.max(0,f),fps,config:{damping:20,stiffness:190,mass:.6}});
+    const gl=pulse(f,0,11);
+    return <S4Region key={i} file="02-catalog.png" {...r} alpha={a} scale={.96+.04*b} dy={10*(1-b)} bright={1+.18*gl}/>;
   })}
-  {t>=58&&<S4Image file="02-catalog.png" style={{opacity:mix(t,58,65,0,1)}}/>}
+ </AbsoluteFill>;
+};
+const S4Rearrange=({frame})=>{
+ const p=S4ease((frame-82)/24);
+ const header=S4ease((frame-88)/16);
+ return <AbsoluteFill>
+  <S4Backdrop/>
+  <S4Region file="02-catalog.png" y={0} h={155} alpha={1-S4ease((frame-82)/7)}/>
+  <S4Region file="02-catalog.png" y={738} h={98} alpha={1-p}/>
+  <S4Region file="03-final.png" y={0} h={144} alpha={header}/>
+  {S4catBoxes.map((box,i)=>{
+    const target=S4endBoxes[i];
+    const dst=box.map((v,j)=>v+(target[j]-v)*p);
+    const old=p<.76;
+    const flare=pulse(frame,94,106);
+    return <S4Crop key={i} file={old?"02-catalog.png":"03-final.png"} src={old?box:target} dst={dst} bright={1+.22*flare}/>;
+  })}
  </AbsoluteFill>;
 };
 const S4paths=[
- "M229 112 C219 137 159 121 140 151",
- "M241 112 C251 138 310 121 330 151",
- "M231 112 C217 143 224 158 224 199 L225 247 Q225 267 218 280",
- "M238 112 C250 143 245 158 245 199 L243 247 Q243 267 250 280",
- "M140 377 L140 386",
- "M330 377 L330 386"
+ "M232 113 C222 126 164 119 140 151",
+ "M239 113 C250 126 308 119 330 151",
+ "M229 113 C216 148 228 189 225 245 Q225 268 218 274",
+ "M242 113 C256 148 243 189 245 245 Q245 268 252 274",
+ "M140 260 L140 274 M140 377 L140 386",
+ "M330 260 L330 274 M330 377 L330 386"
 ];
+const S4Phone=({frame})=>{
+ const {fps}=useVideoConfig();
+ const f=frame-135;
+ const a=mix(f,0,9,0,1);
+ const b=spring({frame:Math.max(0,f),fps,config:{damping:20,stiffness:170,mass:.65}});
+ const mask="polygon(29% 1%, 87% 1%, 96% 5%, 99% 13%, 96% 75%, 93% 87%, 87% 94%, 74% 98%, 12% 96%, 4% 91%, 1% 82%, 2% 73%, 22% 12%)";
+ return <>
+  <S4Region file="03-final.png" y={502} h={216} alpha={mix(f,0,12,0,1)} style={{clipPath:"polygon(evenodd,0% 0%,100% 0%,100% 100%,0% 100%,0% 0%,36% 0%,31% 6%,20% 77%,20% 86%,25% 93%,45% 94%,66% 94%,71% 90%,74% 81%,75% 12%,73% 4%,68% 0%,36% 0%)"}}/>
+  <S4Region file="03-final.png" x={94} y={502} w={260} h={207} alpha={a} dy={36*(1-b)} scale={.91+.09*b} bright={1+.18*pulse(f,3,14)} style={{clipPath:mask,transformOrigin:"50% 65%"}}/>
+ </>;
+};
 const S4Final=({frame})=>{
- const {fps}=useVideoConfig();const t=frame-80;
- const chat=mix(t,0,10,0,1);
- const phone=mix(t,55,69,0,1);
- const phoneSpring=spring({frame:Math.max(0,t-55),fps,config:{damping:18,stiffness:145,mass:.8}});
- const title=mix(t,62,70,0,1);
+ const t=frame-106;
+ const title=mix(frame,143,150,0,1);
  return <AbsoluteFill style={{overflow:"hidden"}}>
   <S4Backdrop/>
-  <S4Region file="03-final.png" y={0} h={42}/>
-  <S4Region file="03-final.png" y={42} h={106} alpha={chat} bright={1+.17*pulse(t,1,17)}/>
-  <S4Region file="03-final.png" y={148} h={354}/>
-  <svg viewBox="0 0 470 836" style={{position:"absolute",inset:0,width:W,height:H,pointerEvents:"none",filter:"drop-shadow(0 0 5px #65f3ff)"}}>
+  <S4Region file="03-final.png" y={0} h={502}/>
+  <svg viewBox="0 0 470 836" preserveAspectRatio="none" style={{position:"absolute",inset:0,width:W,height:H,pointerEvents:"none",filter:"drop-shadow(0 0 5px #65f3ff)"}}>
     {S4paths.map((d,i)=>{
-      const f=t-10-i*6;
-      const duration=i>=4?10:18;
+      const f=t-1-i*3;
+      const duration=i>=4?10:15;
       const p=mix(f,0,duration,0,1);
-      return f>=0&&p<1?<path key={i} d={d} pathLength="1" fill="none" stroke="#d9ffff" strokeWidth="2.1" strokeLinecap="round" strokeDasharray=".22 1" strokeDashoffset={.22-1.22*p} opacity={pulse(f,0,duration)}/>:null;
+      if(f<0||p>=1)return null;
+      const opacity=Math.min(1,2*pulse(f,0,duration));
+      return <g key={i} opacity={opacity}><path d={d} pathLength="1" fill="none" stroke="#36ddff" strokeWidth="5" strokeLinecap="round" strokeDasharray=".23 1" strokeDashoffset={.23-1.23*p}/><path d={d} pathLength="1" fill="none" stroke="#ffffff" strokeWidth="2.4" strokeLinecap="round" strokeDasharray=".23 1" strokeDashoffset={.23-1.23*p}/></g>;
     })}
   </svg>
-  <S4Region file="03-final.png" y={502} h={216} alpha={phone} dy={30*(1-phoneSpring)} scale={.96+.04*phoneSpring} bright={1+.12*pulse(t,60,70)}/>
-  <S4Region file="03-final.png" y={718} h={118} alpha={title} dy={16*(1-title)}/>
-  {t>=70&&<S4Image file="03-final.png" style={{opacity:mix(t,70,73,0,1)}}/>}
+  {frame<150?<S4Phone frame={frame}/>:<S4Region file="03-final.png" y={502} h={216}/>}
+  <S4Region file="03-final.png" y={718} h={118} alpha={title} dy={8*(1-title)}/>
+  {frame>=150&&<S4Image file="03-final.png"/>}
  </AbsoluteFill>;
+};
+const S4Sweep=({frame})=>{
+ const p=mix(frame,15,24,0,1);
+ if(frame<15||frame>=24)return null;
+ return <div style={{position:"absolute",top:(p*1.4-.2)*H,left:0,width:W,height:150,transform:"translateY(-50%)",background:"linear-gradient(180deg,transparent,rgba(42,173,255,.35),rgba(220,251,255,.9),rgba(42,173,255,.35),transparent)",filter:"blur(10px)",pointerEvents:"none"}}/>;
 };
 const Scene4=()=>{
  const frame=useCurrentFrame();
- const c=mix(frame,12,21,0,1),f=mix(frame,76,84,0,1);
+ const wipe=mix(frame,15,24,0,100);
  return <AbsoluteFill style={{background:"#03091d",overflow:"hidden"}}>
-  {frame<21&&<AbsoluteFill style={{filter:`blur(${c*3}px)`}}><S4Start frame={frame}/></AbsoluteFill>}
-  {frame>=12&&frame<84&&<AbsoluteFill style={{opacity:c,filter:`blur(${f*3}px)`}}><S4Catalog frame={frame}/></AbsoluteFill>}
-  {frame>=76&&<AbsoluteFill style={{opacity:f,filter:`blur(${(1-f)*3}px)`}}><S4Final frame={frame}/></AbsoluteFill>}
+  {frame<24&&<S4Start frame={frame}/>}
+  {frame>=15&&frame<82&&<AbsoluteFill style={{clipPath:frame<24?`inset(0 0 ${100-wipe}% 0)`:"none"}}><S4Catalog frame={frame}/></AbsoluteFill>}
+  {frame>=82&&frame<106&&<S4Rearrange frame={frame}/>}
+  {frame>=106&&<S4Final frame={frame}/>}
+  <S4Sweep frame={frame}/>
  </AbsoluteFill>;
 };
 export const RemotionRoot=()=> <><Composition id="Main" component={Scene4} durationInFrames={210} fps={30} width={W} height={H}/><Composition id="GPTGitHubScene3" component={Main} durationInFrames={210} fps={30} width={W} height={H}/><Scene2Root/></>;
