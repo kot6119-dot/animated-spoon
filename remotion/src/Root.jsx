@@ -127,9 +127,9 @@ const S4Catalog=({frame})=>{
   {s4rects.map((r,i)=>{
     const f=t-i*7;
     const a=mix(f,0,7,0,1);
-    const b=spring({frame:Math.max(0,f),fps,config:{damping:20,stiffness:190,mass:.6}});
+    const b=f>=12?1:spring({frame:Math.max(0,f),fps,config:{damping:17,stiffness:215,mass:.55}});
     const gl=pulse(f,0,11);
-    return <S4Region key={i} file="02-catalog.png" {...r} alpha={a} scale={.96+.04*b} dy={10*(1-b)} bright={1+.18*gl}/>;
+    return <S4Region key={i} file="02-catalog.png" {...r} alpha={a} scale={.93+.07*b} dy={18*(1-b)} bright={1+.32*gl}/>;
   })}
  </AbsoluteFill>;
 };
@@ -158,17 +158,30 @@ const S4paths=[
  "M140 260 L140 274 M140 377 L140 386",
  "M330 260 L330 274 M330 377 L330 386"
 ];
+// Measured from the actual 470 x 836 final frame, not a rectangular crop.
+const S4phoneContour=[[148,514],[164,505],[181,501],[314,501],[332,505],[342,513],[351,527],[350,551],[342,647],[339,671],[333,685],[322,696],[304,701],[270,705],[128,698],[110,692],[101,683],[95,671],[96,659],[103,639],[139,537]];
+const S4polygon=(x,y,w,h)=>S4phoneContour.map(([px,py])=>`${(px-x)/w*100}% ${(py-y)/h*100}%`).join(", ");
 const S4Phone=({frame})=>{
- const {fps}=useVideoConfig();
- const f=frame-135;
- const a=mix(f,0,9,0,1);
- const b=spring({frame:Math.max(0,f),fps,config:{damping:20,stiffness:170,mass:.65}});
- const mask="polygon(29% 1%, 87% 1%, 96% 5%, 99% 13%, 96% 75%, 93% 87%, 87% 94%, 74% 98%, 12% 96%, 4% 91%, 1% 82%, 2% 73%, 22% 12%)";
+ const f=frame-130;
+ const a=S4ease(f/12);
+ const b=S4ease(f/19);
+ const mask=`polygon(${S4polygon(90,498,268,214)})`;
+ const hole=`polygon(evenodd,0% 0%,100% 0%,100% 100%,0% 100%,0% 0%,${S4polygon(0,498,470,220)},${(148/470)*100}% ${(514-498)/220*100}%,0% 0%)`;
+ const glow=.40*pulse(f,1,19);
  return <>
-  <S4Region file="03-final.png" y={502} h={216} alpha={mix(f,0,12,0,1)} style={{clipPath:"polygon(evenodd,0% 0%,100% 0%,100% 100%,0% 100%,0% 0%,36% 0%,31% 6%,20% 77%,20% 86%,25% 93%,45% 94%,66% 94%,71% 90%,74% 81%,75% 12%,73% 4%,68% 0%,36% 0%)"}}/>
-  <S4Region file="03-final.png" x={94} y={502} w={260} h={207} alpha={a} dy={36*(1-b)} scale={.91+.09*b} bright={1+.18*pulse(f,3,14)} style={{clipPath:mask,transformOrigin:"50% 65%"}}/>
+  <S4Region file="03-final.png" y={498} h={220} alpha={S4ease((f+4)/20)} style={{clipPath:hole,maskImage:"linear-gradient(to bottom,transparent 0%,black 10%,black 88%,transparent 100%)"}}/>
+  <div style={{...s4pos(65,600,340,125),background:"radial-gradient(ellipse,rgba(30,184,255,.55),rgba(20,105,255,.15) 45%,transparent 72%)",opacity:glow,filter:"blur(18px)",pointerEvents:"none"}}/>
+  <div style={{position:"absolute",inset:0,filter:`drop-shadow(0 0 ${8+20*glow}px rgba(32,190,255,${glow}))`}}>
+   <S4Region file="03-final.png" x={90} y={498} w={268} h={214} alpha={a} dy={92*(1-b)} scale={.94+.06*b} bright={1+.10*pulse(f,4,19)} style={{clipPath:mask,transformOrigin:"50% 65%"}}/>
+  </div>
+  <S4Region file="03-final.png" y={498} h={220} alpha={S4ease((f-16)/4)}/>
  </>;
 };
+const S4Title=({alpha=1,dy=0})=><AbsoluteFill style={{opacity:alpha,transform:`translateY(${dy}px)`,pointerEvents:"none"}}>
+ <S4Region file="03-final.png" y={718} h={118}/>
+ <div style={{...s4pos(38,730,394,76),borderRadius:32,background:"linear-gradient(180deg,#07294c 0%,#06162e 16%,#040f25 48%,#06152e 80%,#062b53 100%)",boxShadow:"0 0 10px 3px #071a32"}}/>
+ <div style={{...s4pos(42,732,386,72),display:"flex",alignItems:"center",justifyContent:"center",textAlign:"center",fontFamily:"Arial, sans-serif",fontWeight:800,fontSize:83,lineHeight:".96",letterSpacing:"-1.5px",color:"#f7fbff",textShadow:"0 1px 8px rgba(100,190,255,.25)"}}>Всё это прямо<br/>с телефона</div>
+</AbsoluteFill>;
 const S4Final=({frame})=>{
  const t=frame-106;
  const title=mix(frame,143,150,0,1);
@@ -185,9 +198,8 @@ const S4Final=({frame})=>{
       return <g key={i} opacity={opacity}><path d={d} pathLength="1" fill="none" stroke="#36ddff" strokeWidth="5" strokeLinecap="round" strokeDasharray=".23 1" strokeDashoffset={.23-1.23*p}/><path d={d} pathLength="1" fill="none" stroke="#ffffff" strokeWidth="2.4" strokeLinecap="round" strokeDasharray=".23 1" strokeDashoffset={.23-1.23*p}/></g>;
     })}
   </svg>
-  {frame<150?<S4Phone frame={frame}/>:<S4Region file="03-final.png" y={502} h={216}/>}
-  <S4Region file="03-final.png" y={718} h={118} alpha={title} dy={8*(1-title)}/>
-  {frame>=150&&<S4Image file="03-final.png"/>}
+  {frame<150?<S4Phone frame={frame}/>:<S4Image file="03-final.png"/>}
+  <S4Title alpha={title} dy={8*(1-title)}/>
  </AbsoluteFill>;
 };
 const S4Sweep=({frame})=>{
