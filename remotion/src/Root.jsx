@@ -86,27 +86,27 @@ const s4rects=[
 ];
 const S4Backdrop=()=> <AbsoluteFill style={{background:"radial-gradient(ellipse at 55% 30%,#08172f 0%,#030b20 58%,#03091c 100%)"}}/>;
 const S4Start=({frame})=>{
- const zoom=mix(frame,0,22,1,1.035);
- const y=mix(frame,15,45,0,-26);
- const p=.35+.65*Math.pow(Math.sin(Math.PI*clamp((frame-5)/26)),2);
+ const zoom=mix(frame,0,20,1,1.035);
+ const y=mix(frame,7,21,0,-18);
+ const p=.35+.65*Math.pow(Math.sin(Math.PI*clamp((frame-1)/18)),2);
  return <AbsoluteFill style={{overflow:"hidden",background:"#03091d"}}>
   <AbsoluteFill style={{transform:`translateY(${y}px) scale(${zoom})`,transformOrigin:"50% 36%"}}>
    <S4Image file="01-start.png"/>
    <div style={{...s4pos(86,294,46,46),borderRadius:"50%",boxShadow:`0 0 ${12+25*p}px rgba(52,255,115,${.35*p})`,opacity:mix(frame,0,6,0,1)}}/>
-   <div style={{...s4pos(20,518,208,260),border:"2px solid #c264ff",borderRadius:55,boxShadow:"0 0 22px #b552ff",opacity:.26*pulse(frame,27,44)}}/>
+   <div style={{...s4pos(20,518,208,260),border:"2px solid #c264ff",borderRadius:55,boxShadow:"0 0 22px #b552ff",opacity:.26*pulse(frame,8,20)}}/>
   </AbsoluteFill>
  </AbsoluteFill>;
 };
 const S4Catalog=({frame})=>{
  const {fps}=useVideoConfig();
- const t=frame-45;
+ const t=frame-18;
  return <AbsoluteFill style={{overflow:"hidden"}}>
   <S4Backdrop/>
   <S4Region file="02-catalog.png" y={0} h={155}/>
   <S4Region file="02-catalog.png" y={738} h={98}/>
   {s4rects.map((r,i)=>{
-    const f=t-i*11;
-    const a=mix(f,0,7,0,1);
+    const f=t-i*10;
+    const a=mix(f,0,8,0,1);
     const b=spring({frame:Math.max(0,f),fps,config:{damping:17,stiffness:155,mass:.65}});
     const gl=pulse(f,1,14);
     return <React.Fragment key={i}>
@@ -114,23 +114,23 @@ const S4Catalog=({frame})=>{
       {a>0&&gl>0&&<div style={{...s4pos(r.x+15,r.y+11,r.w-25,r.h-23),borderRadius:48,boxShadow:`0 0 22px ${r.color}`,border:`2px solid ${r.color}`,opacity:.35*gl,pointerEvents:"none"}}/>}
     </React.Fragment>;
   })}
-  {t>=78&&<S4Image file="02-catalog.png" style={{opacity:mix(t,78,85,0,1)}}/>}
+  {t>=58&&<S4Image file="02-catalog.png" style={{opacity:mix(t,58,65,0,1)}}/>}
  </AbsoluteFill>;
 };
 const S4paths=[
- "M235 111 C211 129 170 126 141 151",
- "M235 111 C260 128 303 126 330 151",
- "M235 111 C218 150 232 224 141 273",
- "M235 111 C252 150 237 224 330 273",
- "M141 259 L141 386",
- "M330 259 L330 386"
+ "M229 112 C219 137 159 121 140 151",
+ "M241 112 C251 138 310 121 330 151",
+ "M231 112 C217 143 224 158 224 199 L225 247 Q225 267 218 280",
+ "M238 112 C250 143 245 158 245 199 L243 247 Q243 267 250 280",
+ "M140 377 L140 386",
+ "M330 377 L330 386"
 ];
 const S4Final=({frame})=>{
- const {fps}=useVideoConfig();const t=frame-135;
- const chat=mix(t,0,11,0,1);
- const phone=mix(t,29,43,0,1);
- const phoneSpring=spring({frame:Math.max(0,t-29),fps,config:{damping:18,stiffness:145,mass:.8}});
- const title=mix(t,39,52,0,1);
+ const {fps}=useVideoConfig();const t=frame-80;
+ const chat=mix(t,0,10,0,1);
+ const phone=mix(t,55,69,0,1);
+ const phoneSpring=spring({frame:Math.max(0,t-55),fps,config:{damping:18,stiffness:145,mass:.8}});
+ const title=mix(t,62,70,0,1);
  return <AbsoluteFill style={{overflow:"hidden"}}>
   <S4Backdrop/>
   <S4Region file="03-final.png" y={0} h={42}/>
@@ -138,23 +138,24 @@ const S4Final=({frame})=>{
   <S4Region file="03-final.png" y={148} h={354}/>
   <svg viewBox="0 0 470 836" style={{position:"absolute",inset:0,width:W,height:H,pointerEvents:"none",filter:"drop-shadow(0 0 5px #65f3ff)"}}>
     {S4paths.map((d,i)=>{
-      const f=t-6-i*3;
-      const p=mix(f,0,16,0,1);
-      return f>=0&&p<1?<path key={i} d={d} pathLength="1" fill="none" stroke="#b4fbff" strokeWidth="2.4" strokeLinecap="round" strokeDasharray=".15 1" strokeDashoffset={.15-1.15*p} opacity={pulse(f,0,16)}/>:null;
+      const f=t-10-i*6;
+      const duration=i>=4?10:18;
+      const p=mix(f,0,duration,0,1);
+      return f>=0&&p<1?<path key={i} d={d} pathLength="1" fill="none" stroke="#d9ffff" strokeWidth="2.1" strokeLinecap="round" strokeDasharray=".22 1" strokeDashoffset={.22-1.22*p} opacity={pulse(f,0,duration)}/>:null;
     })}
   </svg>
-  <S4Region file="03-final.png" y={502} h={216} alpha={phone} dy={30*(1-phoneSpring)} scale={.96+.04*phoneSpring} bright={1+.12*pulse(t,35,53)}/>
+  <S4Region file="03-final.png" y={502} h={216} alpha={phone} dy={30*(1-phoneSpring)} scale={.96+.04*phoneSpring} bright={1+.12*pulse(t,60,70)}/>
   <S4Region file="03-final.png" y={718} h={118} alpha={title} dy={16*(1-title)}/>
-  {t>=58&&<S4Image file="03-final.png" style={{opacity:mix(t,58,66,0,1)}}/>}
+  {t>=70&&<S4Image file="03-final.png" style={{opacity:mix(t,70,73,0,1)}}/>}
  </AbsoluteFill>;
 };
 const Scene4=()=>{
  const frame=useCurrentFrame();
- const c=mix(frame,41,49,0,1),f=mix(frame,131,139,0,1);
+ const c=mix(frame,12,21,0,1),f=mix(frame,76,84,0,1);
  return <AbsoluteFill style={{background:"#03091d",overflow:"hidden"}}>
-  {frame<49&&<AbsoluteFill style={{filter:`blur(${c*3}px)`}}><S4Start frame={frame}/></AbsoluteFill>}
-  {frame>=41&&frame<139&&<AbsoluteFill style={{opacity:c,filter:`blur(${f*3}px)`}}><S4Catalog frame={frame}/></AbsoluteFill>}
-  {frame>=131&&<AbsoluteFill style={{opacity:f,filter:`blur(${(1-f)*3}px)`}}><S4Final frame={frame}/></AbsoluteFill>}
+  {frame<21&&<AbsoluteFill style={{filter:`blur(${c*3}px)`}}><S4Start frame={frame}/></AbsoluteFill>}
+  {frame>=12&&frame<84&&<AbsoluteFill style={{opacity:c,filter:`blur(${f*3}px)`}}><S4Catalog frame={frame}/></AbsoluteFill>}
+  {frame>=76&&<AbsoluteFill style={{opacity:f,filter:`blur(${(1-f)*3}px)`}}><S4Final frame={frame}/></AbsoluteFill>}
  </AbsoluteFill>;
 };
 export const RemotionRoot=()=> <><Composition id="Main" component={Scene4} durationInFrames={210} fps={30} width={W} height={H}/><Composition id="GPTGitHubScene3" component={Main} durationInFrames={210} fps={30} width={W} height={H}/><Scene2Root/></>;
