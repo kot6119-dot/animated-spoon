@@ -1,0 +1,71 @@
+name: Pyo mechanical keyboard
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/pyo-keyboard.yml']
+permissions:
+  contents: read
+jobs:
+  synthesize:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y portaudio19-dev libsndfile1-dev libportmidi-dev liblo-dev
+          pip install pyo numpy
+      - name: Render mechanical keyboard
+        run: |
+          mkdir -p output
+          python - <<'PY'
+          import numpy as np, wave
+          from pyo import Server, DataTable, TableRead
+          sr=48000
+          rng=np.random.default_rng(417)
+          dur=2.0
+          out=np.zeros((int(sr*dur),2))
+          def impact(at, strength, pan, enter=False):
+              n=int(sr*.10)
+              t=np.arange(n)/sr
+              noise=rng.normal(0,1,n)
+              high=np.r_[noise[0],np.diff(noise)]
+              attack=(1-np.exp(-t/.00035))
+              decay=np.exp(-t/(.009 if not enter else .016))
+              f=rng.uniform(950,1550)
+              f0=165 if enter else rng.uniform(210,340)
+              body=(np.sin(2*np.pi*f0*t)*np.exp(-t/.019)+.32*np.sin(2*np.pi*f0*2.32*t)*np.exp(-t/.009))
+              tick=.13*high*attack*decay + .18*body*attack + .025*np.sin(2*np.pi*f*t)*np.exp(-t/.006)*attack
+              tick*=strength
+              i=int(at*sr); j=min(i+n,len(out)); tick=tick[:j-i]
+              out[i:j,0]+=tick*np.sqrt(1-pan)
+              out[i:j,1]+=tick*np.sqrt(pan)
+          times=[.07,.158,.244,.365,.441,.557,.67,.751,.888,.979,1.063,1.172,1.301,1.388,1.49]
+          for a in times:
+              p=rng.uniform(.29,.71); v=rng.uniform(.68,1.0)
+              impact(a,v,p)
+              impact(a+rng.uniform(.042,.062),v*.47,p)
+          impact(1.76,1.25,.61,True)
+          impact(1.84,.55,.61,True)
+          out*=.78/max(np.max(np.abs(out)),1e-6)
+          s=Server(sr=sr,nchnls=2,buffersize=128,audio="offline").boot()
+          s.recordOptions(dur=dur,filename="output/pyo_keyboard.wav",fileformat=0,sampletype=0)
+          left=DataTable(size=len(out),init=out[:,0].tolist())
+          right=DataTable(size=len(out),init=out[:,1].tolist())
+          a=TableRead(left,freq=1/dur,loop=False).out(chnl=0)
+          b=TableRead(right,freq=1/dur,loop=False).out(chnl=1)
+          s.start()
+          s.shutdown()
+          with wave.open("output/pyo_keyboard.wav","rb") as w:
+              assert w.getnchannels()==2
+              print(w.getparams())
+              assert max(abs(np.frombuffer(w.readframes(w.getnframes()),dtype="<i2").astype(int)))>1000
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pyo-keyboard
+          path: output/pyo_keyboard.wav
+          if-no-files-found: error
