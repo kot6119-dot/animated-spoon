@@ -1,6 +1,11 @@
 name: Render Remotion video
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - 'remotion/**'
+      - '.github/workflows/render-remotion.yml'
   workflow_dispatch:
     inputs:
       composition_id:
@@ -21,8 +26,8 @@ jobs:
   render:
     runs-on: ubuntu-latest
     env:
-      COMPOSITION_ID: ${{ inputs.composition_id || 'Main' }}
-      OUTPUT_NAME: ${{ inputs.output_name || 'final-video' }}
+      COMPOSITION_ID: ${{ inputs.composition_id || 'NotionScene2' }}
+      OUTPUT_NAME: ${{ inputs.output_name || 'notion-scene2' }}
     defaults:
       run:
         working-directory: remotion
