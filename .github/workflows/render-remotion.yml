@@ -26,8 +26,8 @@ jobs:
   render:
     runs-on: ubuntu-latest
     env:
-      COMPOSITION_ID: ${{ inputs.composition_id || 'NotionScene3' }}
-      OUTPUT_NAME: ${{ inputs.output_name || 'notion-scene3' }}
+      COMPOSITION_ID: ${{ inputs.composition_id || 'NotionScene4' }}
+      OUTPUT_NAME: ${{ inputs.output_name || 'notion-scene4' }}
     defaults:
       run:
         working-directory: remotion
