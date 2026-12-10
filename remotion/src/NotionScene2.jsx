@@ -63,21 +63,21 @@ const Connect=({f})=>{
  );
 };
 
-// An opaque light pulse grows from the button and hides the old text before
-// the success card appears. Never composite two readable text layers together.
+// A short, soft light pulse from the button. The scene switches only
+// at full coverage, with no dark hold and no overlapping readable text.
 const Transition=({f})=>{
- const grow=smooth((f-66)/9);
+ const grow=smooth((f-66)/5);
  const radius=28+740*grow;
- const fade=1-smooth((f-75)/9);
+ const fade=1-smooth((f-71)/5);
  return h(Layer,null,
-  f<75?h(Connect,{f}):h(Success,{f}),
+  f<71?h(Connect,{f}):h(Success,{f}),
   h(Svg,null,
    h("defs",null,h("radialGradient",{id:"notion-button-pulse",cx:"50%",cy:"50%",r:"50%"},
-    h("stop",{offset:"0%",stopColor:"#203b49"}),
-    h("stop",{offset:"65%",stopColor:"#181c36"}),
-    h("stop",{offset:"100%",stopColor:"#27234b"}))),
+    h("stop",{offset:"0%",stopColor:"#617b91"}),
+    h("stop",{offset:"65%",stopColor:"#706d98"}),
+    h("stop",{offset:"100%",stopColor:"#9991bd"}))),
    h("circle",{cx:235,cy:592,r:radius,fill:"url(#notion-button-pulse)",opacity:fade}),
-   f<75&&h("circle",{cx:235,cy:592,r:radius,fill:"none",stroke:"#dacaff",strokeWidth:4,opacity:.8,style:{filter:"drop-shadow(0 0 8px #b5a4ff)"}})
+   f<71&&h("circle",{cx:235,cy:592,r:radius,fill:"none",stroke:"#dacaff",strokeWidth:4,opacity:.8*(1-grow),style:{filter:"drop-shadow(0 0 8px #b5a4ff)"}})
   )
  );
 };
@@ -108,6 +108,6 @@ export const NotionScene2=()=>{
  const f=useCurrentFrame();
  if(f<24)return h(Intro,{f});
  if(f<66)return h(Connect,{f});
- if(f<84)return h(Transition,{f});
+ if(f<76)return h(Transition,{f});
  return h(Success,{f});
 };
