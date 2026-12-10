@@ -1,4 +1,5 @@
 import React from "react";
+import {NotionScene2} from "./NotionScene2.jsx";
 import {AbsoluteFill, Composition, Img, interpolate, spring, staticFile, useCurrentFrame, useVideoConfig} from "remotion";
 import {RemotionRoot as Scene2Root} from "../scene-archive/GPT_GitHub_scene2_v2.jsx";
 
@@ -218,5 +219,5 @@ const Scene4=()=>{
   <S4Sweep frame={frame}/>
  </AbsoluteFill>;
 };
-export const RemotionRoot=()=> <><Composition id="Main" component={Scene4} durationInFrames={210} fps={30} width={W} height={H}/><Composition id="GPTGitHubScene3" component={Main} durationInFrames={210} fps={30} width={W} height={H}/><Scene2Root/></>;
+export const RemotionRoot=()=> <><Composition id="Main" component={Scene4} durationInFrames={210} fps={30} width={W} height={H}/><Composition id="GPTGitHubScene3" component={Main} durationInFrames={210} fps={30} width={W} height={H}/><Scene2Root/><Composition id="NotionScene2" component={NotionScene2} durationInFrames={120} fps={30} width={W} height={H}/></>;
 
