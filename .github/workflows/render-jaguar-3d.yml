@@ -1,0 +1,33 @@
+name: Render Jaguar 3D preview
+on:
+  push:
+    branches: [jaguar-3d]
+    paths:
+      - '.github/workflows/render-jaguar-3d.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: remotion
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm install --no-audit --no-fund
+      - run: npx remotion browser ensure
+      - name: Render Jaguar3D only
+        run: |
+          mkdir -p out
+          npx remotion render src/index.jsx Jaguar3D out/Jaguar3D-preview.mp4 --codec=h264 --crf=20 --pixel-format=yuv420p --gl=swangle --concurrency=2
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Jaguar3D-preview
+          path: remotion/out/Jaguar3D-preview.mp4
+          if-no-files-found: error
+          retention-days: 7
