@@ -1,4 +1,5 @@
 import React from "react";
+import {Jaguar3D} from "./Jaguar3D.jsx";
 import {NotionScene2} from "./NotionScene2.jsx";
 import {NotionScene3} from "./NotionScene3.jsx";
 import {NotionScene4} from "./NotionScene4.jsx";
@@ -221,5 +222,5 @@ const Scene4=()=>{
   <S4Sweep frame={frame}/>
  </AbsoluteFill>;
 };
-export const RemotionRoot=()=> <><Composition id="Main" component={Scene4} durationInFrames={210} fps={30} width={W} height={H}/><Composition id="GPTGitHubScene3" component={Main} durationInFrames={210} fps={30} width={W} height={H}/><Scene2Root/><Composition id="NotionScene2" component={NotionScene2} durationInFrames={120} fps={30} width={W} height={H}/><Composition id="NotionScene3" component={NotionScene3} durationInFrames={210} fps={30} width={W} height={H}/><Composition id="NotionScene4" component={NotionScene4} durationInFrames={195} fps={30} width={W} height={H}/></>;
+export const RemotionRoot=()=> <><Composition id="Main" component={Scene4} durationInFrames={210} fps={30} width={W} height={H}/><Composition id="GPTGitHubScene3" component={Main} durationInFrames={210} fps={30} width={W} height={H}/><Scene2Root/><Composition id="NotionScene2" component={NotionScene2} durationInFrames={120} fps={30} width={W} height={H}/><Composition id="NotionScene3" component={NotionScene3} durationInFrames={210} fps={30} width={W} height={H}/><Composition id="NotionScene4" component={NotionScene4} durationInFrames={195} fps={30} width={W} height={H}/><Composition id="Jaguar3D" component={Jaguar3D} durationInFrames={150} fps={30} width={1080} height={1920}/></>;
 
