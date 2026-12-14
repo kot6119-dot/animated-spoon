@@ -125,7 +125,7 @@ function Face({s}){
  const oval=(cx,cy,rx,ry,z)=>Array.from({length:64},(_,j)=>point(cx+rx*Math.cos(j*2*P/64),cy+ry*Math.sin(j*2*P/64),z));
  const facePoint=(dx,dy,z=.75)=>point(x+dx*h,y+dy*h,headZ+z*h);
  return <>
- {u>.002&&<Cage nu={24} nv={40} stepU={3} stepV={4} fn={(v,a)=>{const j=Math.round(a/(2*P)*(grille.length-1)),p=grille[Math.min(grille.length-1,j)],r=Math.sin(P*v);return point(mix(x,524,u)+122*(.33+.67*u)*p[0]*r,mix(y,739,u)+51*(.49+.51*u)*p[1]*r,1.25+.29*Math.cos(P*v));}}/>}
+ {u>.002&&<Cage nu={24} nv={40} stepU={3} stepV={4} fn={(v,a)=>{const j=a/(2*P)*(grille.length-1),i=Math.min(grille.length-2,Math.floor(j)),p=lerp(grille[i],grille[i+1],j-i),r=Math.sin(P*v);return point(mix(x,524,u)+122*(.33+.67*u)*p[0]*r,mix(y,739,u)+51*(.49+.51*u)*p[1]*r,1.25+.29*Math.cos(P*v));}}/>}
  <Cage nu={36} nv={72} stepU={3} stepV={4} fn={(v,a)=>{
   const j=a/(2*P)*(shape.length-1),i=Math.min(shape.length-2,Math.floor(j)),p=lerp(shape[i],shape[i+1],j-i),r=Math.sin(P*v);
   return point(x+p[0]*h*r,y+p[1]*h*r,headZ+.78*h*Math.cos(P*v));
@@ -154,6 +154,6 @@ function Scene({s}){
  <Tail s={s}/><Leg i={1} k={s.rear} s={s}/><Leg i={3} k={s.fore} s={s}/><Body s={s}/><Leg i={0} k={s.rear} s={s}/><Leg i={2} k={s.fore} s={s}/><Face s={s}/>
  </group></>;
 }
-const JaguarWire=()=>{const f=useCurrentFrame(),{width,height,fps}=useVideoConfig();return <AbsoluteFill style={{background:"#fafafa"}}><ThreeCanvas width={width} height={height} camera={{fov:51,near:.1,far:100}} gl={{antialias:true,alpha:false}}><Scene s={state(f/fps)}/></ThreeCanvas></AbsoluteFill>;};
+const JaguarWire=()=>{const f=useCurrentFrame(),{width,height,fps}=useVideoConfig();return <AbsoluteFill style={{background:"#fafafa"}}><ThreeCanvas width={width} height={height} camera={{fov:56,near:.1,far:100}} gl={{antialias:true,alpha:false}}><Scene s={state(f/fps)}/></ThreeCanvas></AbsoluteFill>;};
 const Root=()=> <Composition id="JaguarWire" component={JaguarWire} durationInFrames={150} fps={30} width={1080} height={1920}/>;
 registerRoot(Root);
