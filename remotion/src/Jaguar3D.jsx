@@ -53,12 +53,12 @@ function furColor(u,v){
  const pale=.72*ramp(.54,.94,Math.sin(v*PI*2-PI/2)*.5+.5);
  return fur.clone().lerp(cream,pale).lerp(ink,clamp(ring*.94+center));
 }
-function shell(sample,p,axis="x",paint=true,Nu=64,Nv=64){
+function shell(sample,p,axis="x",paint=true,Nu=64,Nv=64,target=bronze){
  const xyz=[],colors=[],idx=[];
  for(let i=0;i<=Nu;i++)for(let j=0;j<=Nv;j++){
   const u=i/Nu,v=j/Nv,theta=v*2*PI;
   xyz.push(...sample(u,theta));
-  const color=paint?furColor(u,v).lerp(bronze,p):new THREE.Color("white");
+  const color=paint?furColor(u,v).lerp(target,p):new THREE.Color("white");
   colors.push(color.r,color.g,color.b);
  }
  for(let i=0;i<Nu;i++)for(let j=0;j<Nv;j++){
@@ -81,8 +81,8 @@ function Body({p,bob,cycle,roof=false}){
   const sy=Math.sign(cos)*Math.abs(cos)**exp,sz=Math.sign(sin)*Math.abs(sin)**exp;
   const arch=roof?0:p*.045*Math.exp(-(((Math.abs(x)-1.4)/.32)**2));
   return [x,(lo+hi)/2+(hi-lo)*.5*sy+arch,Math.max(.006,w)*sz];
- },p),[p,bob,cycle,roof]);
- return <mesh geometry={g} castShadow receiveShadow><meshPhysicalMaterial vertexColors={!roof||p<.65} color={roof&&p>=.65?"#382e2b":"white"} roughness={mix(.77,.22,p)} metalness={mix(0,.70,p)} clearcoat={p*.8} clearcoatRoughness={.24} side={THREE.DoubleSide}/></mesh>;
+ },p,"x",true,64,64,roof?new THREE.Color("#382e2b"):bronze),[p,bob,cycle,roof]);
+ return <mesh geometry={g} castShadow receiveShadow><meshPhysicalMaterial vertexColors color="white" roughness={mix(.77,.22,p)} metalness={mix(0,.70,p)} clearcoat={p*.8} clearcoatRoughness={.24} side={THREE.DoubleSide}/></mesh>;
 }
 function Ball({pos,scale,color,roughness=.65,metalness=0,rotation=[0,0,0]}){
  return <mesh position={pos} scale={scale} rotation={rotation} castShadow><sphereGeometry args={[1,32,20]}/><meshPhysicalMaterial color={color} roughness={roughness} metalness={metalness} clearcoat={metalness*.7}/></mesh>;
@@ -92,7 +92,7 @@ function Head({p,bob,cycle}){
  const pos=vec([1.51,1.87+bob,.0],[2.12,.65,0],q);
  return <>
   {h>.015&&<>
-   <Ball pos={pos} scale={vec([.50,.52,.45],[.13,.12,.17],q)} color={fur.clone().lerp(bronze,p)} roughness={mix(.82,.3,p)}/>
+   <Ball pos={pos} scale={vec([.50,.52,.45],[.025,.025,.025],q).map(v=>v*Math.max(h,.015)**.35)} color={fur.clone().lerp(bronze,p)} roughness={mix(.82,.3,p)}/>
    <Ball pos={[pos[0]+.31*h,pos[1]-.17*h,0]} scale={[.29*h,.22*h,.30*h]} color="#bd955d"/>
    <Ball pos={[pos[0]+.52*h,pos[1]-.14*h,0]} scale={[.075*h,.085*h,.13*h]} color="#31241f"/>
    {[-1,1].map(s=><React.Fragment key={s}>
@@ -147,7 +147,7 @@ function Wheel({x,y,z,side,p,angle}){
   {Array.from({length:5},(_,k)=><group key={k} rotation={[0,0,k*2*PI/5]}>
     <mesh position={[0,.154,side*.129]} rotation={[0,0,-.17]}><boxGeometry args={[.055,.23,.034]}/><meshStandardMaterial color="#ada6a0" metalness={.85} roughness={.24}/></mesh>
   </group>)}
-  <mesh position={[0,0,side*.145]}><cylinderGeometry args={[.08,.08,.03,32]} /></mesh>
+  <mesh position={[0,0,side*.145]} rotation={[PI/2,0,0]}><cylinderGeometry args={[.08,.08,.03,32]}/><meshStandardMaterial color="#8c8a86" metalness={.75} roughness={.3}/></mesh>
   <Ball pos={[0,0,side*.16]} scale={[.075,.075,.025]} color="#77777b" metalness={.65} roughness={.28}/>
  </group>;
 }
