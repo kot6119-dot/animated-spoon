@@ -1,0 +1,33 @@
+name: Render Jaguar wireframe preview
+on:
+  push:
+    branches: [jaguar-3d]
+    paths:
+      - '.github/workflows/render-jaguar-wire.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: remotion
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm install --no-audit --no-fund
+      - run: npx remotion browser ensure
+      - name: Render only the reconstructed wireframe
+        run: |
+          mkdir -p out
+          npx remotion render src/jaguar-wire-entry.jsx JaguarWire out/JaguarWire-preview.mp4 --codec=h264 --crf=18 --pixel-format=yuv420p --gl=swangle --concurrency=2
+      - uses: actions/upload-artifact@v4
+        with:
+          name: JaguarWire-preview
+          path: remotion/out/JaguarWire-preview.mp4
+          if-no-files-found: error
+          retention-days: 7
